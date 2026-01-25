@@ -1,0 +1,76 @@
+<idea-plugin>
+  <id>com.urang.castor</id>
+
+  <name>Castor: The Gemini Twin for IDE</name>
+
+  <vendor email="u-rang@users.noreply.github.com" url="https://github.com/u-rang">u-rang</vendor>
+
+  <description><![CDATA[
+    <h2>♊ Castor: Because Alt-Tabbing is for Quitters.</h2>
+    <p>
+        Your code lives in the IDE. Why should your AI live in a browser?
+        <b>Castor</b> brings the brain of Gemini right into your terminal.
+        It's like upgrading your Rubber Duck with a hyper-intelligent LLM core.
+    </p>
+    <p>
+        Stop context switching. Stay in the flow. Let Castor handle the rest.
+    </p>
+    <br>
+
+    <h3>🚀 Why You Need This (Geek Certified)</h3>
+    <ul>
+        <li>
+            <b>🧠 Zero Context Switching:</b> Launches Gemini in a dedicated tab. Keep your mental stack trace intact.
+        </li>
+        <li>
+            <b>📄 Feed the Brain:</b> Edit <code>GEMINI.md</code> directly. It's like whispering secrets to your AI before asking it to do the heavy lifting. Garbage in, garbage out? Not on our watch.
+        </li>
+        <li>
+            <b>🎨 Aesthetics Matter:</b> We support <b>Catppuccin</b> themes. Because if your terminal doesn't match your editor theme, can you really call it "development"?
+        </li>
+        <li>
+            <b>🌍 Polyglot:</b> Speaks your language. Whether it's Python, Java, English, or Korean.
+        </li>
+    </ul>
+    <br>
+
+    <h3>⚠️ Prerequisites (The Mana Potion)</h3>
+    <ul>
+        <li>
+            You need <b>Gemini CLI</b> installed on your system path. Castor is the wizard, but Gemini CLI is the mana.
+        </li>
+    </ul>
+]]></description>
+
+  <depends>com.intellij.modules.platform</depends>
+  <depends>org.jetbrains.plugins.terminal</depends>
+  <depends>org.intellij.plugins.markdown</depends>
+
+  <resource-bundle>messages.castor-message</resource-bundle>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <projectConfigurable
+      parentId="tools"
+      instance="com.urang.castor.settings.CastorConfigurable"
+      id="com.urang.castor.settings.CastorConfigurable"
+      displayName="Castor Settings: Gemini CLI"/>
+
+    <notificationGroup id="Castor Notifications"
+      displayType="BALLOON"
+      key="notification.group.castor"/>
+  </extensions>
+
+  <actions>
+    <action id="com.urang.castor.OpenCastorAction"
+      class="com.urang.castor.OpenCastorAction"
+      text="Summon Gemini CLI"
+      description="It's dangerous to code alone! Click to summon Gemini."
+      icon="/icons/castor-icon.png">
+
+      <add-to-group group-id="MainToolbarRight" anchor="after" relative-to-action="RunAnything"/>
+      <add-to-group group-id="MainToolBar" anchor="last"/>
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </action>
+  </actions>
+
+</idea-plugin>

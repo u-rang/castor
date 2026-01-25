@@ -1,0 +1,59 @@
+# Temporary files
+*~
+*.log
+
+# Kotlin 2.x+
+.kotlin/
+
+# macOS
+.DS_Store
+._*
+
+# Gradle
+.gradle/
+build/
+
+# Visual Studio Code
+.vscode/
+
+# IntelliJ IDEA
+/.run/
+.idea/
+.intellijPlatform/
+out/
+*.iws
+*.iml
+*.ipr
+
+# STS
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# Virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+hs_err_pid*
+replay_pid*
+
+# VIM
+*.swp
+*.swo
+
+# Microsoft Office
+~$*.xls*
+*.xlk
+~$*.ppt*
+
+# Local Java Environment File
+.java-version
+
+# Generated Protobuf Files
+generated
+generated-*
+
+# Gemini personal context
+GEMINI.private.md
+GEMINI.local.md

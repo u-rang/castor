@@ -1,0 +1,54 @@
+# Exclude build outputs and generated sources from SonarLint IDE analysis to prevent timeouts
+# General build and IDE output
+**/build/**
+**/out/**
+**/.gradle/**
+**/.idea/**
+**/.intellij/**
+
+# Maven (if any)
+**/target/**
+
+# Node (if any)
+**/node_modules/**
+
+# Generated sources (Kotlin/Java annotation processors)
+**/build/generated/**
+**/generated/**
+**/build/tmp/**
+**/build/kotlin/**
+
+# KAPT/KSP specific
+**/build/generated/source/kapt/**
+**/build/generated/source/ksp/**
+**/build/generated/source/annotationProcessor/**
+
+# Resources and binaries
+**/resources/**
+**/*.min.js
+**/*.bundle.js
+**/*.map
+**/*.png
+**/*.jpg
+**/*.jpeg
+**/*.gif
+**/*.svg
+**/*.ico
+**/*.pdf
+**/*.jar
+**/*.zip
+
+# Test reports and coverage outputs
+**/reports/**
+**/jacoco/**
+**/coverage/**
+
+# Local environment and infra
+**/docker/**
+**/k8s/**
+**/helm/**
+
+# Logs and temp
+**/logs/**
+**/tmp/**
+**/temp/**

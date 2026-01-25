@@ -1,0 +1,18 @@
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gemini_cli_official_gradient" x1="1" y1="1" x2="15" y2="15" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00C0FF"/>
+      <stop offset="54.5%" stop-color="#7B2CBF"/>
+      <stop offset="100%" stop-color="#F72585"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M10.8 4.2C10 3.2 8.5 2.5 7 2.5C4 2.5 1.8 5 1.8 8.2C1.8 11.5 4 14 7.2 14C9.5 14 11.5 12.5 12.2 10.5"
+    stroke="url(#gemini_cli_official_gradient)"
+    stroke-width="2.3"
+    stroke-linecap="round"
+    stroke-linejoin="round"/>
+
+  <path d="M9.5 8L10.4 6.8L11.5 8L12.8 8.8L11.5 9.6L10.4 10.8L9.5 9.6L8.2 8.8L9.5 8Z"
+    fill="url(#gemini_cli_official_gradient)"/>
+</svg>
