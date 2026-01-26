@@ -8,10 +8,10 @@
 \____/\__,_/____/\__/\____/_/
 ```
 
-[![Build](https://img.shields.io/badge/Build-Passing-success?style=for-the-badge&logo=github)](https://github.com/your-repo/actions)
-[![Platform](https://img.shields.io/badge/Platform-IntelliJ-blue?style=for-the-badge&logo=intellij-idea)](https://plugins.jetbrains.com/)
+[![Build](https://img.shields.io/badge/Build-Passing-success?style=for-the-badge&logo=github)](https://github.com/u-rang/castor/actions)
+[![Platform](https://img.shields.io/badge/Platform-IntelliJ-blue?style=for-the-badge&logo=intellij-idea)](https://plugins.jetbrains.com/plugin/29917-castor-the-gemini-twin-for-ide)
 [![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
-[![Geek Certified](https://img.shields.io/badge/Geek-Certified-7289da?style=for-the-badge)](https://github.com/your-repo)
+[![Geek Certified](https://img.shields.io/badge/Geek-Certified-7289da?style=for-the-badge)](https://github.com/u-rang)
 
 > **"Because Alt-Tabbing is for Quitters."**
 
@@ -65,7 +65,7 @@ For those who trust no binary they didn't compile themselves.
 
 1. **Clone the Grimoire:**
    ```bash
-   git clone [https://github.com/your-repo/castor.git](https://github.com/u-rang/castor)
+   git clone [https://github.com/u-rang/castor.git](https://github.com/u-rang/castor)
    cd castor
    ```
 
@@ -80,7 +80,9 @@ For those who trust no binary they didn't compile themselves.
 
 ### Option B: The Easy Way (Marketplace)
 
-*(Coming soon, once we survive the JetBrains review process.)*
+1. Open IntelliJ IDEA.
+2. Go to **Settings > Plugins > Marketplace**.
+3. Search for **"Castor"** or [**Download from JetBrains Marketplace**](https://plugins.jetbrains.com/plugin/29917-castor-the-gemini-twin-for-ide).
 
 ---
 
