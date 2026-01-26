@@ -53,7 +53,7 @@
       parentId="tools"
       instance="com.urang.castor.settings.CastorConfigurable"
       id="com.urang.castor.settings.CastorConfigurable"
-      displayName="Castor Settings: Gemini CLI"/>
+      displayName="Castor: Gemini CLI"/>
 
     <notificationGroup id="Castor Notifications"
       displayType="BALLOON"

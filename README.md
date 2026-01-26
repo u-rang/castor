@@ -91,7 +91,7 @@ For those who trust no binary they didn't compile themselves.
    `Tools` > `Summon Gemini CLI`
 
 2. **Fine-Tune the Spell:**
-   Go to `Settings` > `Tools` > `Castor Settings`.
+   Go to `Settings` > `Tools` > `Castor: Gemini CLI`.
    - Set your CLI path.
    - Choose your shell flavor (zsh, bash, fish).
    - Apply the **Catppuccin** theme for maximum visual harmony.

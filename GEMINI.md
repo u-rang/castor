@@ -21,7 +21,7 @@
 
 ### Configuration
 - **Settings:** `com.urang.castor.settings.CastorConfigurable`
-  - *Location:* Settings > Tools > Castor Settings
+  - *Location:* Settings > Tools > Castor: Gemini CLI
   - *Role:* Manages user preferences (likely CLI path, default prompt, etc.).
 
 ### Resources & I18n
