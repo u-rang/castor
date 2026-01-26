@@ -73,6 +73,11 @@ tasks {
     }
 }
 
+tasks.getByName<org.jetbrains.intellij.platform.gradle.tasks.SignPluginTask>("signPlugin") {
+    certificateChain.set(file(".cert/certificate.crt").readText())
+    privateKey.set(file(".cert/private_key.pem").readText())
+}
+
 // Kover configuration
 kover {
     reports {

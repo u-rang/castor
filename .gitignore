@@ -13,6 +13,9 @@
 .gradle/
 build/
 
+# Cert
+.cert/
+
 # Visual Studio Code
 .vscode/
 
