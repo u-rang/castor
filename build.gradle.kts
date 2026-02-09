@@ -1,9 +1,9 @@
 plugins {
     id("java")
-    id("org.jetbrains.kotlin.jvm") version "2.3.0"
-    id("org.jetbrains.intellij.platform") version "2.10.5"
+    id("org.jetbrains.kotlin.jvm") version "2.3.10"
+    id("org.jetbrains.intellij.platform") version "2.11.0"
     id("org.jmailen.kotlinter") version "5.4.0"
-    id("org.jetbrains.kotlinx.kover") version "0.9.4" // Code coverage
+    id("org.jetbrains.kotlinx.kover") version "0.9.6" // Code coverage
 }
 
 group = "com.urang.castor"
@@ -26,10 +26,10 @@ dependencies {
     }
     
     // Add Kotest dependencies if you plan to use it (based on GEMINI.md)
-    testImplementation("io.kotest:kotest-runner-junit5:6.1.1")
-    testImplementation("io.kotest:kotest-assertions-core:6.1.1")
-    testImplementation("io.kotest:kotest-property:6.1.1")
-    testImplementation("io.mockk:mockk:1.14.7")
+    testImplementation("io.kotest:kotest-runner-junit5:6.1.3")
+    testImplementation("io.kotest:kotest-assertions-core:6.1.3")
+    testImplementation("io.kotest:kotest-property:6.1.3")
+    testImplementation("io.mockk:mockk:1.14.9")
 }
 
 intellijPlatform {
