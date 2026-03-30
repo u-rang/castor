@@ -5,6 +5,7 @@ import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import com.urang.castor.common.CastorConfig
 import com.urang.castor.settings.CastorSettingsState
+import org.jetbrains.plugins.terminal.ShellTerminalWidget
 import org.jetbrains.plugins.terminal.TerminalToolWindowManager
 import java.io.File
 import java.io.IOException
@@ -52,14 +53,8 @@ class CastorService(
 
         logger.info("Opening Castor terminal with command: $fullCommand")
 
-        val widget =
-            terminalManager.createShellWidget(
-                workingDir,
-                CastorConfig.TERMINAL_TAB_NAME,
-                true, // requestFocus
-                true, // openInNewTab
-            )
-        widget.sendCommandToExecute(fullCommand)
+        val widget = terminalManager.createShellWidget(workingDir, CastorConfig.TERMINAL_TAB_NAME, true, true)
+        (widget as? ShellTerminalWidget)?.executeCommand(fullCommand) ?: widget.sendCommandToExecute(fullCommand)
     }
 
     companion object {
