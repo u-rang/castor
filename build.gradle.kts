@@ -30,6 +30,9 @@ dependencies {
     testImplementation("io.kotest:kotest-assertions-core:6.1.3")
     testImplementation("io.kotest:kotest-property:6.1.3")
     testImplementation("io.mockk:mockk:1.14.9")
+    
+    // Fix NoClassDefFoundError: junit/framework/TestCase in IntelliJ Platform tests
+    testImplementation("junit:junit:4.13.2")
 }
 
 intellijPlatform {
@@ -67,6 +70,7 @@ tasks {
         useJUnitPlatform()
         // Disable problematic IntelliJ listeners in pure unit tests
         systemProperty("junit.platform.launcher.interceptors.enabled", "false")
+        systemProperty("intellij.platform.test.listener.enabled", "false")
         
         testLogging {
             events("passed", "skipped", "failed")

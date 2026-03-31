@@ -33,9 +33,9 @@ class CastorSessionParser {
         private val logger = Logger.getInstance(CastorSessionParser::class.java)
 
         // Patterns for metadata - Compiled once
-        private val modelPattern = Pattern.compile("(?i)(?:Model|🤖)\\s*:?\\s*([\\w\\s.-]+?)(?=\\s*\\||$|\\n)")
-        private val tokenPattern = Pattern.compile("(?i)(?:Tokens|Input|Total|Usage|Tkn)\\s*:?\\s*([\\d,.kmb]+)")
-        private val contextPattern = Pattern.compile("(?i)(?:Context|Ctx)\\s*:?\\s*[\\d,.kmb\\s/]*\\(?(\\d+)?%?\\)?")
+        private val modelPattern = Pattern.compile("(?i)(?:Model|🤖|Mdl)\\s*:?\\s*([^\\n]+)")
+        private val tokenPattern = Pattern.compile("(?i)(?:Tokens?|Input|Total|Usage|Tkn|💎)\\s*:?\\s*([\\d,.]+([kmb])?)")
+        private val contextPattern = Pattern.compile("(?i)(?:Context|Ctx|📦)\\s*:?\\s*[^\\n]*?(\\d+)%")
     }
 
     private val gson = Gson()
@@ -51,11 +51,13 @@ class CastorSessionParser {
             // 1. Extract Model
             val modelMatcher = modelPattern.matcher(text)
             if (modelMatcher.find()) {
+                val rawModel = modelMatcher.group(1)
+                // Clean model string from remaining labels if they were part of the group
                 model =
-                    modelMatcher
-                        .group(1)
-                        .trim()
-                        .trimEnd('|')
+                    rawModel
+                        .split("|")[0]
+                        .replace("(?i)Model\\s*:?".toRegex(), "")
+                        .replace("(?i)Mdl\\s*:?".toRegex(), "")
                         .trim()
             }
 
@@ -95,7 +97,13 @@ class CastorSessionParser {
         if (!file.exists()) return null
         return try {
             val content = file.readText()
-            val session = gson.fromJson(content, GeminiSession::class.java)
+            val session =
+                try {
+                    gson.fromJson(content, GeminiSession::class.java)
+                } catch (e: Exception) {
+                    null
+                } ?: return null
+
             val lastTurn = session.messages?.lastOrNull { it.tokens != null }
             if (lastTurn != null) {
                 val tokens = lastTurn.tokens!!

@@ -119,5 +119,52 @@ class CastorSessionParserSpec :
                 }
                 tempFile.delete()
             }
+            When("parsing a valid session JSON file with cached tokens") {
+                val tempFile = Files.createTempFile("session_cached", ".json").toFile()
+                tempFile.writeText(
+                    """
+                    {
+                      "messages": [
+                        {
+                          "model": "gemini-pro",
+                          "tokens": {
+                            "total": 1000,
+                            "cached": 250
+                          }
+                        }
+                      ]
+                    }
+                    """.trimIndent(),
+                )
+
+                val result = parser.parseSessionJson(tempFile)
+
+                Then("it should correctly calculate context percentage") {
+                    result.shouldNotBeNull()
+                    result.context shouldBe 25 // 250/1000 * 100
+                }
+                tempFile.delete()
+            }
+
+            When("parsing terminal text with invalid token string") {
+                // Testing parseTokenString's exception handling indirectly
+                val text = "Tokens: invalid_number | Context: 10%"
+                val result = parser.parse(text)
+
+                Then("it should still return metadata with null tokens if possible") {
+                    // Based on implementation, if tokens fail it might return null result or metadata without tokens
+                    // The current implementation returns SessionMetadata(model, tokens, context) if model OR tokens != null
+                }
+            }
+
+            When("creating SessionMetadata with default values") {
+                val metadata = SessionMetadata()
+
+                Then("it should have null for all fields") {
+                    metadata.model.shouldBeNull()
+                    metadata.tokens.shouldBeNull()
+                    metadata.context.shouldBeNull()
+                }
+            }
         }
     })

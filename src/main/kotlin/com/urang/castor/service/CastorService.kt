@@ -184,8 +184,10 @@ class CastorService(
         val text = extractTerminalText(widget)
 
         if (text.isBlank()) {
-            com.intellij.openapi.ui.Messages
-                .showWarningDialog(project, "Could not extract terminal text for export.", "Export Failed")
+            SwingUtilities.invokeLater {
+                com.intellij.openapi.ui.Messages
+                    .showWarningDialog(project, "Could not extract terminal text for export.", "Export Failed")
+            }
             return
         }
 
@@ -197,20 +199,26 @@ class CastorService(
         val cleanText = text.replace("\u001B\\[[;\\d]*[A-Za-z]".toRegex(), "") // Clean ANSI for MD
         exportFile.writeText("# Gemini Session Export - $timestamp\n\n```text\n$cleanText\n```")
 
-        com.intellij.openapi.ui.Messages.showInfoMessage(
-            project,
-            "Session exported to: castor-sessions/${exportFile.name}",
-            "Export Successful",
-        )
+        SwingUtilities.invokeLater {
+            com.intellij.openapi.ui.Messages.showInfoMessage(
+                project,
+                "Session exported to: castor-sessions/${exportFile.name}",
+                "Export Successful",
+            )
+        }
     }
 
     fun loadGeminiMd(): String =
-        File(project.basePath ?: "", CastorConfig.DEFAULT_CONTEXT_FILE).let {
-            if (it.exists()) it.readText() else ""
-        }
+        project.basePath?.let { basePath ->
+            File(basePath, CastorConfig.DEFAULT_CONTEXT_FILE).let {
+                if (it.exists()) it.readText() else ""
+            }
+        } ?: ""
 
     fun saveGeminiMd(content: String) {
-        File(project.basePath ?: "", CastorConfig.DEFAULT_CONTEXT_FILE).writeText(content)
+        project.basePath?.let { basePath ->
+            File(basePath, CastorConfig.DEFAULT_CONTEXT_FILE).writeText(content)
+        }
     }
 
     fun openCastorTerminal() {

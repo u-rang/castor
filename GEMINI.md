@@ -1,14 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<castor_project_standards version="1.0.4" last_updated="2026-03-31">
-
-  <identity>
-    <name>Castor</name>
-    <type>IntelliJ Platform Plugin</type>
-    <description>
-      A high-performance bridge integrating Gemini CLI into the IntelliJ terminal.
-      Treats the IDE as the primary workspace for AI-driven development.
-    </description>
-  </identity>
+<castor_project_standards version="1.2.1" last_updated="2026-03-31">
 
   <tech_stack>
     <core_languages>
@@ -18,13 +9,9 @@
     <platform>
       <intellij_version>2025.3.2</intellij_version>
       <since_build>253</since_build>
-      <bundled_plugins>
-        <plugin id="org.jetbrains.plugins.terminal"/>
-        <plugin id="org.intellij.plugins.markdown"/>
-      </bundled_plugins>
     </platform>
     <build_system>
-      <system name="Gradle" version="9.x (Kotlin DSL)"/>
+      <system name="Gradle" version="9.x"/>
       <plugins>
         <plugin id="org.jetbrains.intellij.platform" version="2.11.0"/>
         <plugin id="org.jmailen.kotlinter" version="5.4.2"/>
@@ -33,66 +20,45 @@
     </build_system>
   </tech_stack>
 
-  <architecture_and_components>
-    <entry_points>
-      <component path="com.urang.castor.OpenCastorAction" type="Action">
-        <role>Main entry point for summoning Gemini CLI.</role>
-      </component>
-    </entry_points>
-    <configuration_management>
-      <component path="com.urang.castor.settings.CastorConfigurable" type="Configurable">
-        <location>Settings > Tools > Castor: Gemini CLI</location>
-      </component>
-      <state path="com.urang.castor.settings.CastorSettingsState" type="PersistentStateComponent"/>
-    </configuration_management>
-    <ui_components>
-      <component path="com.urang.castor.ui.CastorStatusLine" type="StatusLine">
-        <role>Integrated editor-bottom status bar for real-time Gemini session data.</role>
-      </component>
-      <component path="com.urang.castor.ui.CastorStatusBarWidget" type="StatusBarWidget">
-        <role>Mirror of Gemini status in the main IDE status bar.</role>
-      </component>
-    </ui_components>
-  </architecture_and_components>
-
   <development_mandates severity="FATAL">
     <engineering_standards>
-      <mandate id="SPEC-FIRST-UX">
-        ALWAYS verify official SDK documentation and technical specifications BEFORE performing any UX/UI modifications. Never act on assumptions.
+      <mandate id="LINT-BEFORE-PUSH">
+        All code MUST be formatted using './gradlew formatKotlin' (Kotlinter) BEFORE committing or pushing.
       </mandate>
-      <mandate id="SELF-VERIFICATION-LOOP">
-        AFTER coding is complete, the developer MUST:
-        1. Write comprehensive test cases (Kotest/Mockk).
-        2. Execute all tests to ensure logic integrity.
-        3. Perform a full build (./gradlew classes/build) to verify compilation and API compatibility.
+      <mandate id="UI-THREAD-SAFETY">
+        All UI updates (StatusBar, Widgets, etc.) MUST be executed on the Event Dispatch Thread (EDT) via SwingUtilities.invokeLater.
+      </mandate>
+      <mandate id="SAFE-PATH-HANDLING">
+        Always account for null project.basePath. Use project-specific subdirectories under ~/.gemini/tmp for session data to avoid path collisions or permission errors.
       </mandate>
     </engineering_standards>
 
-    <i18n_policy>
-      <mandate id="I18N-ALL-OR-NONE">
-        When modifying or adding keys in 'src/main/resources/messages/castor-message.properties',
-        ALL localization bundles (de, es, fr, it, ja, ko, pt, ru, zh_CN) MUST be updated simultaneously.
+    <test_integrity_policy>
+      <mandate id="KOTEST-ISOLATION">
+        Use 'IsolationMode.InstancePerLeaf' in Kotest specs to ensure a clean state for every test case, especially when mocking singletons or services.
       </mandate>
-      <helper_class>com.urang.castor.CastorBundle</helper_class>
-    </i18n_policy>
+      <mandate id="MOCKK-STABILITY">
+        Avoid reflection-based private method mocking. Use 'relaxed = true' in MockK to prevent JVM inline transformation errors (UnsupportedOperationException) in Kotlin 2.x.
+      </mandate>
+      <mandate id="PARSER-FIDELITY">
+        CastorSessionParser must accurately sanitize terminal text containing complex prefixes (e.g., "🤖 Model:", "Mdl:") and emojis (🤖, 💎, 📦).
+      </mandate>
+      <mandate id="I18N-SYNC">
+        When modifying 'castor-message.properties', ALL localized bundles (de, es, fr, it, ja, ko, pt, ru, zh_CN) MUST be updated simultaneously.
+      </mandate>
+    </test_integrity_policy>
 
-    <verification_and_testing>
-      <coverage_target>95%+</coverage_target>
-      <frameworks>
-        <framework name="Kotest" version="6.1.3"/>
-        <framework name="Mockk" version="1.14.9"/>
-        <framework name="Kover" version="0.9.7"/>
-      </frameworks>
-    </verification_and_testing>
+    <verification_steps>
+      <step order="1">Run './gradlew formatKotlin' to ensure idiomatic code style.</step>
+      <step order="2">Run './gradlew clean test' and ensure 100% pass rate.</step>
+      <step order="3">Execute './gradlew verifyPlugin' to validate SDK compatibility and signing.</step>
+      <step order="4">Verify test coverage remains above 95% using Kover reports.</step>
+    </verification_steps>
   </development_mandates>
 
   <operational_guidelines>
-    <rule id="SMART-REPRODUCTION">
-      Before fixing bugs, always attempt to reproduce them with a test case or a script.
-    </rule>
-    <rule id="BUNDLE-INTEGRITY">
-      Always verify resource bundle integrity after property changes using the provided logs or manual check.
-    </rule>
+    <rule id="REPRODUCE-FIRST">Always create a failing test case to reproduce a bug before applying a fix.</rule>
+    <rule id="NO-SENSITIVE-LOGS">Never log absolute file paths, API keys, or sensitive CLI options to the IDE logs.</rule>
   </operational_guidelines>
 
 </castor_project_standards>
