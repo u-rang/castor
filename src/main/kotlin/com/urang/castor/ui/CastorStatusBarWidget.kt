@@ -26,6 +26,10 @@ class CastorStatusBarWidget(
 
     override fun ID(): String = "CastorStatusWidget"
 
+    // Modern IntelliJ versions (2024.x+) deprecate getPresentation() in favor of specific types.
+    // CustomStatusBarWidget uses getComponent() instead.
+    // We do NOT override getPresentation() to avoid binary compatibility issues reported by the IDE.
+
     override fun install(statusBar: StatusBar) {
         com.urang.castor.service.CastorService
             .getInstance(project)

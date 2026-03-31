@@ -12,7 +12,7 @@ object ProjectConfig : AbstractProjectConfig() {
 
     // Spec execution order
     override val specExecutionOrder = SpecExecutionOrder.Undefined
-    
+
     // SpecExecutionMode is handled differently in Kotest 6.x.
     // By default, specs run concurrently when isolation mode is configured correctly.
 }
