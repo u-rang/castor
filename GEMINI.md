@@ -35,7 +35,7 @@
 
     <test_integrity_policy>
       <mandate id="KOTEST-ISOLATION">
-        Use 'IsolationMode.InstancePerLeaf' in Kotest specs to ensure a clean state for every test case, especially when mocking singletons or services.
+        Use 'IsolationMode.InstancePerRoot' as configured in 'ProjectConfig' to optimize test performance (InstancePerRoot avoids redundant leaf re-execution while maintaining scenario-level isolation). Do NOT override this in individual Specs unless absolutely necessary.
       </mandate>
       <mandate id="MOCKK-STABILITY">
         Avoid reflection-based private method mocking. Use 'relaxed = true' in MockK to prevent JVM inline transformation errors (UnsupportedOperationException) in Kotlin 2.x.
