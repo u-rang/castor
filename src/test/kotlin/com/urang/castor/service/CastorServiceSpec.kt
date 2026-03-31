@@ -2,13 +2,12 @@ package com.urang.castor.service
 
 import com.intellij.openapi.project.Project
 import com.urang.castor.common.CastorConfig
-import com.urang.castor.ui.CastorStatusLine
+import com.urang.castor.ui.CastorStatusBarWidget
 import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.spyk
 import io.mockk.verify
 import java.io.File
 import java.nio.file.Files
@@ -87,13 +86,12 @@ class CastorServiceSpec :
                     """.trimIndent(),
                 )
 
-                val statusLine = mockk<CastorStatusLine>(relaxed = true)
-                val editor = mockk<com.intellij.openapi.editor.Editor>(relaxed = true)
+                val statusBarWidget = mockk<CastorStatusBarWidget>(relaxed = true)
 
                 // Set system property to use our temp gemini_tmp for testing
                 System.setProperty("user.home", geminiTmpDir.parent)
 
-                service.registerStatusLine(statusLine, editor)
+                service.registerStatusBarWidget(statusBarWidget)
 
                 // Wait for the timer task to trigger (or manually trigger if we could access it)
                 // Since we can't easily trigger the private timer, we can at least verify the parsing logic separately
@@ -103,7 +101,31 @@ class CastorServiceSpec :
                 Then("the parser should correctly extract metadata") {
                     metadata?.model shouldBe "gemini-1.5-pro"
                     metadata?.tokens shouldBe 1500L
-                    metadata?.files shouldBe 33 // (500/1500) * 100 = 33.33
+                    metadata?.context shouldBe 33 // (500/1500) * 100 = 33.33
+                }
+            }
+
+            When("multiple updates occur and status is null in some updates") {
+                val statusBarWidget = mockk<CastorStatusBarWidget>(relaxed = true)
+                service.registerStatusBarWidget(statusBarWidget)
+
+                // Access private method for testing via reflection
+                val updateUIMethod =
+                    service.javaClass.getDeclaredMethods().find {
+                        it.name == "updateUI" && it.parameterCount == 3
+                    }
+                updateUIMethod?.isAccessible = true
+
+                // 1. First update
+                updateUIMethod?.invoke(service, "gpt-4", 1000L, 5)
+
+                // 2. Second update
+                updateUIMethod?.invoke(service, "gpt-4", 1100L, 5)
+
+                Then("the service should update the UI with new tokens and same context") {
+                    verify {
+                        statusBarWidget.updateStatus("gpt-4", 1100L, 5)
+                    }
                 }
             }
         }

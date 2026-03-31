@@ -9,7 +9,6 @@ import com.intellij.openapi.project.Project
 import com.urang.castor.common.CastorConfig
 import com.urang.castor.settings.CastorSettingsState
 import com.urang.castor.ui.CastorStatusBarWidget
-import com.urang.castor.ui.CastorStatusLine
 import org.jetbrains.plugins.terminal.ShellTerminalWidget
 import org.jetbrains.plugins.terminal.TerminalToolWindowManager
 import java.io.File
@@ -20,20 +19,39 @@ class CastorService(
     private val project: Project,
 ) {
     private val logger = Logger.getInstance(CastorService::class.java)
-    private var statusLine: CastorStatusLine? = null
     private var statusBarWidget: CastorStatusBarWidget? = null
     private val sessionParser = CastorSessionParser()
 
     // State tracking to prevent incomplete terminal parsing from overwriting valid session data
     private var currentModel: String = "Gemini"
     private var currentTokens: Long = 0L
-    private var currentFiles: Int = 0
-    private var currentStatus: String = "Ready"
+    private var currentContext: Int = 0
 
-    private var monitoringTimer: java.util.Timer? = null
+    private var currentWidget: ShellTerminalWidget? = null
 
     fun registerStatusBarWidget(widget: CastorStatusBarWidget) {
         this.statusBarWidget = widget
+    }
+
+    fun cancelCurrentOperation() {
+        currentWidget?.executeCommand("\u001B") // Send ESC key code
+        logger.info("Sent ESC to terminal to cancel operation.")
+    }
+
+    fun openSettings() {
+        try {
+            // Using reflection to avoid unresolved reference at compile time for different SDK versions
+            val utilClass = Class.forName("com.intellij.openapi.options.ShowSettingsUtil")
+            val instance = utilClass.getDeclaredMethod("getInstance").invoke(null)
+            utilClass.methods
+                .find {
+                    it.name == "showSettings" &&
+                        it.parameterCount == 2 &&
+                        it.parameterTypes[1] == String::class.java
+                }?.invoke(instance, project, "Castor: Gemini CLI")
+        } catch (e: Exception) {
+            logger.warn("Could not open settings via reflection: ${e.message}")
+        }
     }
 
     /**
@@ -41,12 +59,9 @@ class CastorService(
      * This runs independently of the terminal editor.
      */
     fun startSessionMonitoring() {
-        monitoringTimer?.cancel()
         val timer = java.util.Timer("CastorSessionMonitor", true)
-        monitoringTimer = timer
 
-        val userHome = System.getProperty("user.home")
-        val geminiTmpDir = File(userHome, ".gemini/tmp")
+        val geminiTmpDir = File(System.getProperty("user.home"), ".gemini/tmp")
         val projectBase = project.basePath ?: ""
 
         timer.scheduleAtFixedRate(
@@ -76,19 +91,55 @@ class CastorService(
                         }
 
                         val currentChatsDir = resolvedChatsDir ?: return
-                        val files = currentChatsDir.listFiles { f -> f.extension == "json" }
-                        val latestFile = files?.maxByOrNull { it.lastModified() }
+                        currentChatsDir
+                            .listFiles { f -> f.extension == "json" }
+                            ?.maxByOrNull { it.lastModified() }
+                            ?.takeIf { it.lastModified() > lastTimestamp }
+                            ?.let { file ->
+                                lastTimestamp = file.lastModified()
+                                sessionParser.parseSessionJson(file)?.let { metadata ->
+                                    updateUI(
+                                        model = metadata.model ?: currentModel,
+                                        tokens = metadata.tokens ?: currentTokens,
+                                        context = metadata.context ?: currentContext,
+                                    )
+                                }
+                            }
+                    } catch (e: Exception) {
+                        // Silent
+                    }
+                }
+            },
+            1000, // Initial delay
+            2000, // Slightly slower JSON polling to prioritize terminal
+        )
+    }
 
-                        if (latestFile != null && latestFile.lastModified() > lastTimestamp) {
-                            lastTimestamp = latestFile.lastModified()
-                            val metadata = sessionParser.parseSessionJson(latestFile)
+    /**
+     * Proactive terminal buffer polling for high-fidelity status updates.
+     */
+    private fun startTerminalPolling() {
+        val timer = java.util.Timer("CastorTerminalPolling", true)
+
+        timer.scheduleAtFixedRate(
+            object : java.util.TimerTask() {
+                override fun run() {
+                    val widget = currentWidget ?: return
+                    if (project.isDisposed) {
+                        timer.cancel()
+                        return
+                    }
+
+                    try {
+                        val text = extractTerminalText(widget)
+                        if (text.isNotBlank()) {
+                            val cleanText = text.replace("\u001B\\[[;\\d]*[A-Za-z]".toRegex(), "")
+                            val metadata = sessionParser.parse(cleanText)
                             if (metadata != null) {
-                                // Important: Don't overwrite "Thinking..." status from terminal listener
                                 updateUI(
                                     model = metadata.model ?: currentModel,
                                     tokens = metadata.tokens ?: currentTokens,
-                                    files = metadata.files ?: currentFiles,
-                                    status = if (currentStatus.contains("Thinking")) currentStatus else metadata.status,
+                                    context = metadata.context ?: currentContext,
                                 )
                             }
                         }
@@ -97,56 +148,60 @@ class CastorService(
                     }
                 }
             },
-            1000,
-            2000,
+            500,
+            500, // Fast polling for status
         )
     }
 
-    /**
-     * Official Spec: Register the StatusLine and attach a listener to the terminal's editor document.
-     */
-    fun registerStatusLine(
-        statusLine: CastorStatusLine,
-        editor: Editor,
-    ) {
-        this.statusLine = statusLine
+    private fun extractTerminalText(widget: ShellTerminalWidget): String =
+        try {
+            val terminalTextBuffer =
+                widget.javaClass.methods
+                    .find { it.name == "getTerminalText" || it.name == "getText" }
+                    ?.invoke(widget) as? String ?: ""
 
-        editor.document.addDocumentListener(
-            object : DocumentListener {
-                override fun documentChanged(event: DocumentEvent) {
-                    if (project.isDisposed) return
-
-                    val text =
-                        try {
-                            val doc = event.document
-                            val lineCount = doc.lineCount
-                            val startLine = (lineCount - 20).coerceAtLeast(0)
-                            val startOffset = doc.getLineStartOffset(startLine)
-                            doc.getText(
-                                com.intellij.openapi.util
-                                    .TextRange(startOffset, doc.textLength),
-                            )
-                        } catch (e: Exception) {
-                            ""
-                        }
-
-                    if (text.isNotBlank()) {
-                        val metadata = sessionParser.parse(text)
-                        if (metadata != null) {
-                            updateUI(
-                                model = metadata.model ?: currentModel,
-                                tokens = metadata.tokens ?: currentTokens,
-                                files = metadata.files ?: currentFiles,
-                                status = metadata.status,
-                            )
-                        }
+            if (terminalTextBuffer.isBlank()) {
+                val terminalPanel =
+                    widget.javaClass.declaredFields.find { it.name.contains("terminalPanel", ignoreCase = true) }?.let {
+                        it.isAccessible = true
+                        it.get(widget)
                     }
-                }
-            },
-            project,
-        )
+                terminalPanel
+                    ?.javaClass
+                    ?.methods
+                    ?.find { it.name.contains("getText", ignoreCase = true) }
+                    ?.invoke(terminalPanel) as? String
+                    ?: ""
+            } else {
+                terminalTextBuffer
+            }
+        } catch (e: Exception) {
+            ""
+        }
 
-        logger.info("CastorStatusLine registered with terminal listener.")
+    fun exportCurrentSession() {
+        val widget = currentWidget ?: return
+        val text = extractTerminalText(widget)
+
+        if (text.isBlank()) {
+            com.intellij.openapi.ui.Messages
+                .showWarningDialog(project, "Could not extract terminal text for export.", "Export Failed")
+            return
+        }
+
+        val timestamp = java.text.SimpleDateFormat("yyyyMMdd_HHmm").format(java.util.Date())
+        val exportDir = File(project.basePath ?: "", "castor-sessions")
+        if (!exportDir.exists()) exportDir.mkdirs()
+
+        val exportFile = File(exportDir, "session_$timestamp.md")
+        val cleanText = text.replace("\u001B\\[[;\\d]*[A-Za-z]".toRegex(), "") // Clean ANSI for MD
+        exportFile.writeText("# Gemini Session Export - $timestamp\n\n```text\n$cleanText\n```")
+
+        com.intellij.openapi.ui.Messages.showInfoMessage(
+            project,
+            "Session exported to: castor-sessions/${exportFile.name}",
+            "Export Successful",
+        )
     }
 
     fun loadGeminiMd(): String =
@@ -162,88 +217,71 @@ class CastorService(
         val terminalManager = TerminalToolWindowManager.getInstance(project)
         val workingDir = project.basePath ?: System.getProperty("user.home")
         val settings = CastorSettingsState.instance
-        val fullCommand = settings.geminiExecutablePath.ifBlank { CastorConfig.DEFAULT_CLI_COMMAND } + " " + settings.shellOptions
+        val fullCommand =
+            settings.geminiExecutablePath.ifBlank { CastorConfig.DEFAULT_CLI_COMMAND } + " " + settings.shellOptions
 
         // Create terminal widget
         val widget = terminalManager.createShellWidget(workingDir, CastorConfig.TERMINAL_TAB_NAME, true, true)
+        if (widget is ShellTerminalWidget) {
+            this.currentWidget = widget
 
-        // Add StatusLine to the terminal component
-        SwingUtilities.invokeLater {
-            val statusLine = CastorStatusLine(project)
-            this.statusLine = statusLine
-
-            val component = widget.component
-
-            // Find editor using multiple strategies for 2025.3+
-            val editor =
-                try {
-                    val methods = widget.javaClass.methods
-                    val getEditorMethod = methods.find { it.name == "getEditor" }
-                    val getTerminalPanelMethod = methods.find { it.name == "getTerminalPanel" }
-
-                    (getEditorMethod?.invoke(widget) as? com.intellij.openapi.editor.Editor)
-                        ?: (
-                            getTerminalPanelMethod?.invoke(widget)?.let { panel ->
-                                panel.javaClass.methods
-                                    .find { it.name == "getEditor" }
-                                    ?.invoke(panel)
-                            } as? com.intellij.openapi.editor.Editor
-                        )
-                } catch (e: Exception) {
-                    null
-                }
-
-            // Always start JSON monitoring
-            startSessionMonitoring()
-
-            if (editor != null) {
-                registerStatusLine(statusLine, editor)
-            } else {
-                logger.warn("Could not find terminal editor. Falling back to JSON monitoring.")
+            // Register document listener if possible to trigger updates
+            try {
+                val methods = widget.javaClass.methods
+                val getEditorMethod = methods.find { it.name == "getEditor" }
+                val editor = getEditorMethod?.invoke(widget) as? Editor
+                editor?.document?.addDocumentListener(
+                    object : DocumentListener {
+                        override fun documentChanged(event: DocumentEvent) {
+                            if (project.isDisposed) return
+                            val doc = event.document
+                            val startOffset = (doc.textLength - 2000).coerceAtLeast(0)
+                            val text =
+                                doc.getText(
+                                    com.intellij.openapi.util
+                                        .TextRange(startOffset, doc.textLength),
+                                )
+                            val cleanText = text.replace("\u001B\\[[;\\d]*[A-Za-z]".toRegex(), "")
+                            val metadata = sessionParser.parse(cleanText)
+                            if (metadata != null) {
+                                updateUI(
+                                    model = metadata.model ?: currentModel,
+                                    tokens = metadata.tokens ?: currentTokens,
+                                    context = metadata.context ?: currentContext,
+                                )
+                            }
+                        }
+                    },
+                    project,
+                )
+            } catch (e: Exception) {
+                logger.warn("Could not attach document listener to terminal: ${e.message}")
             }
-
-            // Ensure we use a BorderLayout wrapper if possible, or add directly
-            val parent = component.parent
-            if (parent != null) {
-                val wrapper = javax.swing.JPanel(java.awt.BorderLayout())
-                parent.remove(component)
-                wrapper.add(component, java.awt.BorderLayout.CENTER)
-                wrapper.add(statusLine, java.awt.BorderLayout.SOUTH)
-                parent.add(wrapper)
-                parent.revalidate()
-                parent.repaint()
-            } else {
-                // Try adding directly to the widget component
-                if (component is javax.swing.JComponent) {
-                    component.layout = java.awt.BorderLayout()
-                    component.add(statusLine, java.awt.BorderLayout.SOUTH)
-                    component.revalidate()
-                }
-            }
-
-            // Initial UI sync
-            updateUI(currentModel, currentTokens, currentFiles, currentStatus)
-
-            // Execute command
-            (widget as? ShellTerminalWidget)?.executeCommand(fullCommand) ?: widget.sendCommandToExecute(fullCommand)
         }
+
+        // Always start JSON monitoring and Terminal polling
+        startSessionMonitoring()
+        startTerminalPolling()
+
+        // Initial UI sync
+        updateUI(currentModel, currentTokens, currentContext)
+
+        // Execute command
+        (widget as? ShellTerminalWidget)?.executeCommand(fullCommand) ?: widget.sendCommandToExecute(fullCommand)
     }
 
     private fun updateUI(
         model: String,
         tokens: Long,
-        files: Int,
-        status: String = "Active",
+        context: Int,
     ) {
         // Save current state
         this.currentModel = model
         this.currentTokens = tokens
-        this.currentFiles = files
-        this.currentStatus = status
+        this.currentContext = context
 
         SwingUtilities.invokeLater {
-            statusLine?.updateMetadata(model, tokens, files, status)
-            statusBarWidget?.updateStatus(model, tokens, files)
+            statusBarWidget?.updateStatus(currentModel, currentTokens, currentContext)
         }
     }
 

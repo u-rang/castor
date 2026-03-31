@@ -23,7 +23,7 @@ class CastorSessionParserSpec :
                     result.shouldNotBeNull()
                     result.model shouldBe "Gemini 1.5 Pro"
                     result.tokens shouldBe 1240L
-                    result.files shouldBe 1
+                    result.context shouldBe 1
                 }
             }
 
@@ -51,7 +51,7 @@ class CastorSessionParserSpec :
                 Then("it should convert 'k' to thousands") {
                     result.shouldNotBeNull()
                     result.tokens shouldBe 1500L
-                    result.files shouldBe 5
+                    result.context shouldBe 5
                 }
             }
         }
@@ -78,7 +78,7 @@ class CastorSessionParserSpec :
                     result.shouldNotBeNull()
                     result.model shouldBe "gemini-pro"
                     result.tokens shouldBe 100L
-                    result.files shouldBe 0
+                    result.context shouldBe 0
                 }
             }
 

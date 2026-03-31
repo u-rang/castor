@@ -60,8 +60,6 @@
       key="notification.group.castor"/>
 
     <statusBarWidgetFactory id="CastorStatusWidget" implementation="com.urang.castor.ui.CastorStatusBarWidgetFactory" order="last"/>
-
-    <editorBottomComponentProvider implementation="com.urang.castor.ui.CastorTerminalBottomProvider"/>
   </extensions>
 
   <actions>
