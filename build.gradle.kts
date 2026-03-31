@@ -18,7 +18,7 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        intellijIdea("2025.3.2")
+        intellijIdea("2025.3.3")
         testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Platform)
 
         bundledPlugin("org.jetbrains.plugins.terminal")
@@ -65,6 +65,9 @@ tasks {
 
     test {
         useJUnitPlatform()
+        // Disable problematic IntelliJ listeners in pure unit tests
+        systemProperty("junit.platform.launcher.interceptors.enabled", "false")
+        
         testLogging {
             events("passed", "skipped", "failed")
             exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
