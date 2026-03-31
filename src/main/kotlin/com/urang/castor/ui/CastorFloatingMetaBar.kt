@@ -41,18 +41,17 @@ class CastorFloatingMetaBar(
             }
 
         add(contentPanel, BorderLayout.CENTER)
-        preferredSize = Dimension(JBUI.scale(220), JBUI.scale(28))
+        // Set a fixed preferred size for the popup
+        preferredSize = Dimension(JBUI.scale(240), JBUI.scale(28))
     }
 
     override fun paintComponent(g: Graphics) {
         val g2 = g.create() as Graphics2D
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
 
-        // Semi-transparent dark background (Catppuccin Crust/Mantel style)
-        g2.color =
-            JBColor(0x11111B, 0x11111B).let {
-                java.awt.Color(it.red, it.green, it.blue, 200)
-            }
+        // Semi-transparent dark background (Catppuccin style)
+        val bgColor = JBColor(0x11111B, 0x11111B)
+        g2.color = java.awt.Color(bgColor.red, bgColor.green, bgColor.blue, 220)
 
         g2.fillRoundRect(0, 0, width, height, 12, 12)
 
@@ -61,7 +60,6 @@ class CastorFloatingMetaBar(
         g2.drawRoundRect(0, 0, width - 1, height - 1, 12, 12)
 
         g2.dispose()
-        super.paintComponent(g)
     }
 
     fun updateMetadata(
@@ -69,10 +67,12 @@ class CastorFloatingMetaBar(
         tokens: Long,
         files: Int,
     ) {
-        modelLabel.text = "Model: $model"
-        statsLabel.text = "${formatTokens(tokens)} tokens | $files files"
-        revalidate()
-        repaint()
+        UIUtil.invokeLaterIfNeeded {
+            modelLabel.text = "Model: $model"
+            statsLabel.text = "${formatTokens(tokens)} tokens | $files files"
+            revalidate()
+            repaint()
+        }
     }
 
     private fun formatTokens(tokens: Long): String = if (tokens >= 1000) "${String.format("%.1f", tokens / 1000.0)}k" else tokens.toString()

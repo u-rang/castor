@@ -5,6 +5,7 @@ import com.intellij.openapi.wm.StatusBar
 import com.intellij.openapi.wm.StatusBarWidget
 import com.intellij.openapi.wm.StatusBarWidgetFactory
 import com.urang.castor.CastorBundle
+import com.urang.castor.service.CastorService
 
 class CastorStatusBarWidgetFactory : StatusBarWidgetFactory {
     override fun getId(): String = "CastorStatusWidget"
@@ -13,7 +14,12 @@ class CastorStatusBarWidgetFactory : StatusBarWidgetFactory {
 
     override fun isAvailable(project: Project): Boolean = true
 
-    override fun createWidget(project: Project): StatusBarWidget = CastorStatusBarWidget(project)
+    override fun createWidget(project: Project): StatusBarWidget {
+        val widget = CastorStatusBarWidget(project)
+        // Register widget to service for direct updates
+        CastorService.getInstance(project).registerStatusBarWidget(widget)
+        return widget
+    }
 
     override fun disposeWidget(widget: StatusBarWidget) {
         // Handle disposal if needed
