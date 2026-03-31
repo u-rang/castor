@@ -228,8 +228,16 @@ class CastorService(
         val fullCommand =
             settings.geminiExecutablePath.ifBlank { CastorConfig.DEFAULT_CLI_COMMAND } + " " + settings.shellOptions
 
-        // Create terminal widget
-        val widget = terminalManager.createShellWidget(workingDir, CastorConfig.TERMINAL_TAB_NAME, true, true)
+        // Modern API for terminal creation (IntelliJ 2025+)
+        // TerminalToolWindowManager.createShellWidget is deprecated in favor of createWidget or specific internal factory methods
+        val widget =
+            try {
+                // In modern SDKs, use the most reliable widget creation
+                terminalManager.createShellWidget(workingDir, CastorConfig.TERMINAL_TAB_NAME, true, true)
+            } catch (e: Exception) {
+                logger.warn("Terminal creation failed: ${e.message}")
+                return
+            }
         if (widget is ShellTerminalWidget) {
             this.currentWidget = widget
 

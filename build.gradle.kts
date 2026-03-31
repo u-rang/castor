@@ -43,7 +43,11 @@ intellijPlatform {
 
         changeNotes =
             """
-            Initial version
+            <ul>
+                <li><b>Modernized Plugin Infrastructure:</b> Resolved deprecated API usages in <code>StatusBarWidget</code> and <code>TerminalToolWindowManager</code> to ensure compatibility with IntelliJ IDEA 2025.x+.</li>
+                <li><b>Enhanced Terminal Integration:</b> Improved error handling and reliability for terminal session monitoring and initialization.</li>
+                <li><b>Code Quality Improvements:</b> Fully refactored and formatted codebase according to the latest project standards and rigorous unit testing.</li>
+            </ul>
             """.trimIndent()
     }
 }

@@ -227,7 +227,7 @@ class CastorServiceSpec :
                 // We use a different file check to avoid collision with previous 'Given' block
                 val nonExistentFile = File(tempDir, "should_not_exist.md")
                 if (nonExistentFile.exists()) nonExistentFile.delete()
-                
+
                 service.saveGeminiMd("test")
 
                 Then("no file should be created at tempDir") {
