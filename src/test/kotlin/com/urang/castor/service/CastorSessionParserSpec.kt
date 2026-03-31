@@ -5,6 +5,8 @@ import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import java.io.File
+import java.nio.file.Files
 
 class CastorSessionParserSpec :
     BehaviorSpec({
@@ -12,53 +14,62 @@ class CastorSessionParserSpec :
 
         val parser = CastorSessionParser()
 
-        Given("a terminal output with valid session metadata") {
-            val output = "Model: gemini-2.0-flash | Tokens: 1250 | Context: 4 files"
+        Given("a valid JSON state file") {
+            val tempFile = Files.createTempFile("gemini-state", ".json").toFile()
+            tempFile.writeText(
+                """
+                {
+                    "model": "gemini-2.0-flash",
+                    "total_tokens": 1500,
+                    "context_files": 5
+                }
+                """.trimIndent(),
+            )
 
-            When("parsing the output") {
-                val result = parser.parse(output)
+            When("parsing the JSON state file") {
+                val result = parser.parseJsonState(tempFile)
 
-                Then("it should correctly extract model name") {
+                Then("it should correctly extract all metadata") {
                     result.shouldNotBeNull()
                     result.model shouldBe "gemini-2.0-flash"
-                }
-
-                Then("it should correctly extract token count") {
-                    result.shouldNotBeNull()
-                    result.tokens shouldBe 1250L
-                }
-
-                Then("it should correctly extract file count") {
-                    result.shouldNotBeNull()
-                    result.files shouldBe 4
+                    result.tokens shouldBe 1500L
+                    result.files shouldBe 5
                 }
             }
+
+            tempFile.delete()
         }
 
-        Given("a terminal output with extra whitespace") {
-            val output = "Model:   claude-3-opus   | Tokens:  5000  | Context:  10  files"
-
-            When("parsing the output") {
-                val result = parser.parse(output)
-
-                Then("it should trim model name") {
-                    result.shouldNotBeNull()
-                    result.model shouldBe "claude-3-opus"
+        Given("a JSON state file with missing optional fields") {
+            val tempFile = Files.createTempFile("gemini-state-minimal", ".json").toFile()
+            tempFile.writeText(
+                """
+                {
+                    "model": "gemini-pro",
+                    "total_tokens": 100
                 }
+                """.trimIndent(),
+            )
 
-                Then("it should extract numbers correctly") {
+            When("parsing the JSON state file") {
+                val result = parser.parseJsonState(tempFile)
+
+                Then("it should use default values for missing fields") {
                     result.shouldNotBeNull()
-                    result.tokens shouldBe 5000L
-                    result.files shouldBe 10
+                    result.model shouldBe "gemini-pro"
+                    result.tokens shouldBe 100L
+                    result.files shouldBe 0
                 }
             }
+
+            tempFile.delete()
         }
 
-        Given("a terminal output with missing fields") {
-            val output = "Model: gemini-pro | Tokens: 100" // Missing context
+        Given("a non-existent file") {
+            val nonExistentFile = File("/tmp/this-file-does-not-exist-12345.json")
 
-            When("parsing the output") {
-                val result = parser.parse(output)
+            When("parsing the file") {
+                val result = parser.parseJsonState(nonExistentFile)
 
                 Then("it should return null") {
                     result.shouldBeNull()
@@ -66,35 +77,18 @@ class CastorSessionParserSpec :
             }
         }
 
-        Given("completely random text") {
-            val output = "Welcome to Castor! Type your prompt here."
+        Given("an invalid JSON content") {
+            val tempFile = Files.createTempFile("gemini-invalid", ".json").toFile()
+            tempFile.writeText("This is not JSON")
 
-            When("parsing the output") {
-                val result = parser.parse(output)
+            When("parsing the invalid JSON file") {
+                val result = parser.parseJsonState(tempFile)
 
-                Then("it should return null") {
+                Then("it should return null and not crash") {
                     result.shouldBeNull()
                 }
             }
-        }
 
-        Given("output with different order of fields") {
-            val output = "Tokens: 999 | Model: gemini-1.5-pro | Context: 1 files"
-            // Note: Current regex expects specific order in find() calls,
-            // but let's see if we should make it more robust.
-            // Actually, the current parser.parse calls find() sequentially,
-            // so it might fail if order is different depending on how regex is structured.
-
-            When("parsing the output") {
-                val result = parser.parse(output)
-
-                Then("it should still work if fields are present anywhere") {
-                    // If this fails, we should improve the parser!
-                    result.shouldNotBeNull()
-                    result.model shouldBe "gemini-1.5-pro"
-                    result.tokens shouldBe 999L
-                    result.files shouldBe 1
-                }
-            }
+            tempFile.delete()
         }
     })
