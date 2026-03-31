@@ -12,8 +12,6 @@ import javax.swing.JPanel
 
 class CastorStatusBarWidgetSpec :
     BehaviorSpec({
-        isolationMode = IsolationMode.InstancePerLeaf
-
         val project = mockk<Project>(relaxed = true)
         val service = mockk<CastorService>(relaxed = true)
         val statusBar = mockk<StatusBar>(relaxed = true)

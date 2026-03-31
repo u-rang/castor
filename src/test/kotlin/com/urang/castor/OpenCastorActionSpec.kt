@@ -9,8 +9,6 @@ import io.mockk.mockk
 
 class OpenCastorActionSpec :
     BehaviorSpec({
-        isolationMode = IsolationMode.InstancePerLeaf
-
         val project = mockk<Project>(relaxed = true)
         val event = mockk<AnActionEvent>(relaxed = true)
         val action = OpenCastorAction()

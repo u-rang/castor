@@ -7,8 +7,6 @@ import io.kotest.matchers.shouldBe
 
 class CastorSettingsStateSpec :
     BehaviorSpec({
-        isolationMode = IsolationMode.InstancePerLeaf
-
         Given("a default CastorSettingsState") {
             val settings = CastorSettingsState()
 

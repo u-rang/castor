@@ -14,8 +14,6 @@ import io.mockk.unmockkAll
 
 class CastorConfigurableSpec :
     BehaviorSpec({
-        isolationMode = IsolationMode.InstancePerLeaf
-
         val project = mockk<Project>(relaxed = true)
         val application = mockk<Application>(relaxed = true)
         val settings = CastorSettingsState()

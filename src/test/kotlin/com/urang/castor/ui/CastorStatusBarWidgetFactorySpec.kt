@@ -11,8 +11,6 @@ import io.mockk.mockk
 
 class CastorStatusBarWidgetFactorySpec :
     BehaviorSpec({
-        isolationMode = IsolationMode.InstancePerLeaf
-
         val project = mockk<Project>(relaxed = true)
         val service = mockk<CastorService>(relaxed = true)
         val factory = CastorStatusBarWidgetFactory()
