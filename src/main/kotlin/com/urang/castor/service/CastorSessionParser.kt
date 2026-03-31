@@ -6,14 +6,15 @@ import java.util.regex.Pattern
 class CastorSessionParser {
     private val logger = Logger.getInstance(CastorSessionParser::class.java)
 
-    // Patterns for each field
-    private val modelPattern = Pattern.compile("Model:\\s*([^|\\n]+)")
-    private val tokenPattern = Pattern.compile("Tokens:\\s*(\\d+)")
-    private val filePattern = Pattern.compile("(?:Context|Files):\\s*(\\d+)")
+    // Patterns to capture model, tokens, and files from any text output
+    // Example: "Gemini 2.0 Pro (1,234 tokens, 5 files)" or "Model: ... Tokens: ..."
+    private val modelPattern = Pattern.compile("(?i)(?:Model|Using):\\s*([^|\\n\\(]+)")
+    private val tokenPattern = Pattern.compile("(?i)(\\d?[\\d,]+)\\s*tokens")
+    private val filePattern = Pattern.compile("(?i)(\\d+)\\s*(?:files|context)")
 
     fun parse(text: String): SessionMetadata? {
         if (text.isBlank()) return null
-        
+
         try {
             var model: String? = null
             var tokens: Long? = null
@@ -26,7 +27,7 @@ class CastorSessionParser {
 
             val tokenMatcher = tokenPattern.matcher(text)
             if (tokenMatcher.find()) {
-                tokens = tokenMatcher.group(1).toLong()
+                tokens = tokenMatcher.group(1).replace(",", "").toLong()
             }
 
             val fileMatcher = filePattern.matcher(text)
@@ -34,12 +35,12 @@ class CastorSessionParser {
                 files = fileMatcher.group(1).toInt()
             }
 
-            // Return metadata only if at least model and tokens are found (files can be optional)
-            if (model != null && tokens != null) {
+            // At least tokens or model should be found to consider it a valid update
+            if (model != null || tokens != null) {
                 return SessionMetadata(
-                    model = model,
-                    tokens = tokens,
-                    files = files ?: 0
+                    model = model ?: "Gemini",
+                    tokens = tokens ?: 0L,
+                    files = files ?: 0,
                 )
             }
         } catch (e: Exception) {
@@ -51,6 +52,6 @@ class CastorSessionParser {
     data class SessionMetadata(
         val model: String,
         val tokens: Long,
-        val files: Int
+        val files: Int,
     )
 }
