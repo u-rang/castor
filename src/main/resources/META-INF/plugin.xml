@@ -58,6 +58,8 @@
     <notificationGroup id="Castor Notifications"
       displayType="BALLOON"
       key="notification.group.castor"/>
+
+    <statusBarWidgetFactory id="CastorStatusWidget" implementation="com.urang.castor.ui.CastorStatusBarWidgetFactory" order="last"/>
   </extensions>
 
   <actions>

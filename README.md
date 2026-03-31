@@ -89,7 +89,7 @@ For those who trust no binary they didn't compile themselves.
 ## 🔮 The Summoning Ritual (Usage)
 
 1. **Invoke the Spirit:**
-   Click the **Castor Icon** in the main toolbar or navigate to:
+   Click the **Castor Icon** in the status bar or navigate to:
    `Tools` > `Summon Gemini CLI`
 
 2. **Fine-Tune the Spell:**
@@ -112,19 +112,20 @@ For those who trust no binary they didn't compile themselves.
 
 ## 💻 Tech Stack (Under the Hood)
 
-This project is forged in the fires of **Kotlin** and assembled with **Gradle**.
+This project is forged in the fires of **Kotlin 2.x** and assembled with **Gradle 9.x**.
 
-- **Core:** Kotlin 1.9+
-- **Build System:** Gradle (Kotlin DSL)
-- **Testing:** JUnit 5 & Kotest
-- **Linter:** Ktlint (Because style matters)
+- **Core:** Kotlin 2.3.10 (Targeting JVM 21)
+- **Platform:** IntelliJ SDK 2025.3.3
+- **Testing:** JUnit 5, Kotest 6.x & MockK
+- **Linter:** Kotlinter (Because style matters)
 
 ### Developer Commands
 
 ```bash
 ./gradlew runIde       # Spin up a sandboxed IntelliJ instance (Inception Style)
 ./gradlew test         # Run the gauntlet (Green bars = Dopamine)
-./gradlew formatKotlin # Make it pretty
+./gradlew formatKotlin # Make it pretty (Kotlinter)
+./gradlew verifyPlugin # Validate SDK compatibility
 ```
 
 ---
@@ -132,7 +133,7 @@ This project is forged in the fires of **Kotlin** and assembled with **Gradle**.
 ## 🤝 Contributing
 
 **Join the Resistance.**
-Pull requests are welcome. Please ensure your mana is full and you've run `./gradlew lintKotlin` before submitting.
+Pull requests are welcome. Please ensure your mana is full and you've run `./gradlew formatKotlin` and `./gradlew test` before submitting.
 
 ---
 

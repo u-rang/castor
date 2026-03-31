@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.urang.castor"
-version = "1.0.2-SNAPSHOT"
+version = "1.0.3-SNAPSHOT"
 
 repositories {
     mavenCentral()
@@ -18,7 +18,7 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        intellijIdea("2025.3.2")
+        intellijIdea("2025.3.3")
         testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Platform)
 
         bundledPlugin("org.jetbrains.plugins.terminal")
@@ -30,6 +30,9 @@ dependencies {
     testImplementation("io.kotest:kotest-assertions-core:6.1.3")
     testImplementation("io.kotest:kotest-property:6.1.3")
     testImplementation("io.mockk:mockk:1.14.9")
+    
+    // Fix NoClassDefFoundError: junit/framework/TestCase in IntelliJ Platform tests
+    testImplementation("junit:junit:4.13.2")
 }
 
 intellijPlatform {
@@ -65,6 +68,10 @@ tasks {
 
     test {
         useJUnitPlatform()
+        // Disable problematic IntelliJ listeners in pure unit tests
+        systemProperty("junit.platform.launcher.interceptors.enabled", "false")
+        systemProperty("intellij.platform.test.listener.enabled", "false")
+        
         testLogging {
             events("passed", "skipped", "failed")
             exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
