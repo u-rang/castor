@@ -18,7 +18,7 @@ class CastorStatusLine(
 ) : JPanel() {
     private val modelLabel = createLabel("Model: -", true)
     private val tokenLabel = createLabel("0 tokens", false)
-    private val fileLabel = createLabel("0 files", false)
+    private val contextLabel = createLabel("0%", false)
     private val statusLabel =
         createLabel("● Ready", false).apply {
             foreground = JBColor(0x94E2D5, 0x94E2D5) // Catppuccin Teal
@@ -40,7 +40,7 @@ class CastorStatusLine(
             JPanel(FlowLayout(FlowLayout.RIGHT, JBUI.scale(15), JBUI.scale(2))).apply {
                 isOpaque = false
                 add(tokenLabel)
-                add(fileLabel)
+                add(contextLabel)
             }
 
         add(leftPanel, BorderLayout.WEST)
@@ -65,7 +65,7 @@ class CastorStatusLine(
         val scheme = EditorColorsManager.getInstance().globalScheme
         background = scheme.defaultBackground
 
-        val labels = listOf(modelLabel, tokenLabel, fileLabel, statusLabel)
+        val labels = listOf(modelLabel, tokenLabel, contextLabel, statusLabel)
         val fontSize = UISettings.getInstance().fontSize.toFloat()
         labels.forEach {
             it.font = it.font.deriveFont(fontSize)
@@ -80,14 +80,26 @@ class CastorStatusLine(
     fun updateMetadata(
         model: String,
         tokens: Long,
-        files: Int,
+        filesOrPercent: Int,
+        status: String = "Active",
     ) {
         UIUtil.invokeLaterIfNeeded {
             modelLabel.text = "Model: $model"
             tokenLabel.text = "${formatTokens(tokens)} tokens"
-            fileLabel.text = "$files files"
-            statusLabel.text = "● Active"
-            statusLabel.foreground = JBColor(0xA6E3A1, 0xA6E3A1) // Catppuccin Green
+            contextLabel.text = if (filesOrPercent > 100) "$filesOrPercent files" else "$filesOrPercent% ctx"
+            statusLabel.text = "● $status"
+
+            // Status-based color
+            statusLabel.foreground =
+                when {
+                    status.contains("Thinking", ignoreCase = true) -> JBColor(0xF5E0DC, 0xF5E0DC)
+
+                    // Rosewater
+                    status.contains("Processing", ignoreCase = true) -> JBColor(0x89B4FA, 0x89B4FA)
+
+                    // Blue
+                    else -> JBColor(0xA6E3A1, 0xA6E3A1) // Green
+                }
             repaint()
         }
     }

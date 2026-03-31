@@ -31,7 +31,9 @@ class CastorStatusBarWidget(
 
     override fun install(statusBar: StatusBar) {
         // Official Spec: Register this widget to CastorService so it can receive updates
-        com.urang.castor.service.CastorService.getInstance(project).registerStatusBarWidget(this)
+        com.urang.castor.service.CastorService
+            .getInstance(project)
+            .registerStatusBarWidget(this)
     }
 
     override fun getComponent(): JComponent = panel

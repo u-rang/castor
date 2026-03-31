@@ -14,30 +14,46 @@ class CastorSessionParserSpec :
 
         val parser = CastorSessionParser()
 
-        Given("a valid JSON state file") {
-            val tempFile = Files.createTempFile("gemini-state", ".json").toFile()
-            tempFile.writeText(
-                """
-                {
-                    "model": "gemini-2.0-flash",
-                    "total_tokens": 1500,
-                    "context_files": 5
-                }
-                """.trimIndent(),
-            )
+        Given("Gemini CLI 0.35.3 output strings") {
+            When("parsing a modern Footer line") {
+                val text = "🤖 Gemini 1.5 Pro | Input: 1,240 | Output: 450 | Context: 1.2k / 128k (1%) | ⏱️ 1.2s"
+                val result = parser.parse(text)
 
-            When("parsing the JSON state file") {
-                val result = parser.parseJsonState(tempFile)
-
-                Then("it should correctly extract all metadata") {
+                Then("it should extract model and max token correctly") {
                     result.shouldNotBeNull()
-                    result.model shouldBe "gemini-2.0-flash"
+                    result.model shouldBe "Gemini 1.5 Pro"
+                    result.tokens shouldBe 1240L
+                    result.files shouldBe 1
+                }
+            }
+
+            When("parsing a Stats block") {
+                val text =
+                    """
+                    Stats:
+                      Tokens:
+                        Input: 4,256
+                        Output: 892
+                        Total: 5,148
+                    """.trimIndent()
+                val result = parser.parse(text)
+
+                Then("it should extract the total tokens") {
+                    result.shouldNotBeNull()
+                    result.tokens shouldBe 5148L
+                }
+            }
+
+            When("parsing tokens with 'k' unit") {
+                val text = "Model: flash | Tokens: 1.5k | Context: (5%)"
+                val result = parser.parse(text)
+
+                Then("it should convert 'k' to thousands") {
+                    result.shouldNotBeNull()
                     result.tokens shouldBe 1500L
                     result.files shouldBe 5
                 }
             }
-
-            tempFile.delete()
         }
 
         Given("a JSON state file with missing optional fields") {
@@ -45,14 +61,18 @@ class CastorSessionParserSpec :
             tempFile.writeText(
                 """
                 {
-                    "model": "gemini-pro",
-                    "total_tokens": 100
+                    "messages": [
+                        {
+                            "model": "gemini-pro",
+                            "tokens": { "total": 100 }
+                        }
+                    ]
                 }
                 """.trimIndent(),
             )
 
             When("parsing the JSON state file") {
-                val result = parser.parseJsonState(tempFile)
+                val result = parser.parseSessionJson(tempFile)
 
                 Then("it should use default values for missing fields") {
                     result.shouldNotBeNull()
@@ -69,7 +89,7 @@ class CastorSessionParserSpec :
             val nonExistentFile = File("/tmp/this-file-does-not-exist-12345.json")
 
             When("parsing the file") {
-                val result = parser.parseJsonState(nonExistentFile)
+                val result = parser.parseSessionJson(nonExistentFile)
 
                 Then("it should return null") {
                     result.shouldBeNull()
@@ -82,7 +102,7 @@ class CastorSessionParserSpec :
             tempFile.writeText("This is not JSON")
 
             When("parsing the invalid JSON file") {
-                val result = parser.parseJsonState(tempFile)
+                val result = parser.parseSessionJson(tempFile)
 
                 Then("it should return null and not crash") {
                     result.shouldBeNull()

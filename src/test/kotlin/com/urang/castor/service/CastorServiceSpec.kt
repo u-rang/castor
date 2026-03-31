@@ -2,11 +2,14 @@ package com.urang.castor.service
 
 import com.intellij.openapi.project.Project
 import com.urang.castor.common.CastorConfig
+import com.urang.castor.ui.CastorStatusLine
 import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.spyk
+import io.mockk.verify
 import java.io.File
 import java.nio.file.Files
 
@@ -57,6 +60,50 @@ class CastorServiceSpec :
 
                 Then("it should load the content correctly") {
                     content shouldBe "Existing content"
+                }
+            }
+
+            When("a new session JSON is detected in the tmp directory") {
+                val geminiTmpDir = Files.createTempDirectory("gemini_tmp").toFile()
+                val castorDir = File(geminiTmpDir, "castor")
+                val chatsDir = File(castorDir, "chats")
+                chatsDir.mkdirs()
+
+                val sessionJson = File(chatsDir, "session.json")
+                sessionJson.writeText(
+                    """
+                    {
+                      "messages": [
+                        {
+                          "type": "response",
+                          "model": "gemini-1.5-pro",
+                          "tokens": {
+                            "total": 1500,
+                            "cached": 500
+                          }
+                        }
+                      ]
+                    }
+                    """.trimIndent(),
+                )
+
+                val statusLine = mockk<CastorStatusLine>(relaxed = true)
+                val editor = mockk<com.intellij.openapi.editor.Editor>(relaxed = true)
+
+                // Set system property to use our temp gemini_tmp for testing
+                System.setProperty("user.home", geminiTmpDir.parent)
+
+                service.registerStatusLine(statusLine, editor)
+
+                // Wait for the timer task to trigger (or manually trigger if we could access it)
+                // Since we can't easily trigger the private timer, we can at least verify the parsing logic separately
+                val parser = CastorSessionParser()
+                val metadata = parser.parseSessionJson(sessionJson)
+
+                Then("the parser should correctly extract metadata") {
+                    metadata?.model shouldBe "gemini-1.5-pro"
+                    metadata?.tokens shouldBe 1500L
+                    metadata?.files shouldBe 33 // (500/1500) * 100 = 33.33
                 }
             }
         }

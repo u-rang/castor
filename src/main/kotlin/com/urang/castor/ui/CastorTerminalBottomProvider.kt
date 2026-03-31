@@ -2,15 +2,21 @@ package com.urang.castor.ui
 
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.Project
+import com.urang.castor.service.CastorService
 import javax.swing.JComponent
 
-/**
- * In 2025.3, we need to adapt to the new terminal engine.
- */
 class CastorTerminalBottomProvider {
-    // This provider is currently inactive in 2025.3.
     fun getComponent(
         editor: Editor,
         project: Project,
-    ): JComponent? = null
+    ): JComponent? {
+        // Only provide the status line for Gemini-related terminal editors
+        val documentText = editor.document.text
+        if (documentText.contains("Gemini") || documentText.contains("Castor")) {
+            val statusLine = CastorStatusLine(project)
+            CastorService.getInstance(project).registerStatusLine(statusLine, editor)
+            return statusLine
+        }
+        return null
+    }
 }

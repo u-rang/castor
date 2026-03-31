@@ -61,8 +61,7 @@
 
     <statusBarWidgetFactory id="CastorStatusWidget" implementation="com.urang.castor.ui.CastorStatusBarWidgetFactory" order="last"/>
 
-    <!-- editorBottomComponentProvider is deprecated/removed in 2025.3, disabling for now to fix build -->
-    <!-- <editorBottomComponentProvider implementation="com.urang.castor.ui.CastorTerminalBottomProvider"/> -->
+    <editorBottomComponentProvider implementation="com.urang.castor.ui.CastorTerminalBottomProvider"/>
   </extensions>
 
   <actions>
